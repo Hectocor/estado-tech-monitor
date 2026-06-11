@@ -93,13 +93,24 @@ const elements = {
   newCount: document.querySelector("#newCount"),
   resultSummary: document.querySelector("#resultSummary"),
   typeReport: document.querySelector("#typeReport"),
-  budgetReport: document.querySelector("#budgetReport")
+  budgetReport: document.querySelector("#budgetReport"),
+  detailPanel: document.querySelector("#detailPanel"),
+  detailTitle: document.querySelector("#detailTitle"),
+  detailEntity: document.querySelector("#detailEntity"),
+  detailType: document.querySelector("#detailType"),
+  detailRegion: document.querySelector("#detailRegion"),
+  detailBudget: document.querySelector("#detailBudget"),
+  detailPublished: document.querySelector("#detailPublished"),
+  detailDeadline: document.querySelector("#detailDeadline"),
+  detailPortalLink: document.querySelector("#detailPortalLink")
 };
 
 document.querySelector("#applyFilters").addEventListener("click", applyFilters);
 document.querySelector("#clearFilters").addEventListener("click", clearFilters);
 document.querySelector("#exportCsv").addEventListener("click", exportCsv);
 document.querySelector("#refreshButton").addEventListener("click", refreshOpportunities);
+document.querySelector("#closeDetail").addEventListener("click", closeDetail);
+elements.table.addEventListener("click", handleTableClick);
 
 ["softwareType", "region", "minBudget", "maxBudget", "searchText"].forEach((key) => {
   elements[key].addEventListener("input", applyFilters);
@@ -172,10 +183,44 @@ function renderTable() {
         <td>${escapeHtml(item.region)}</td>
         <td>${formatMoney(item.presupuestoAproximado)}</td>
         <td class="${closeClass}">${formatDate(item.fechaCierre)}</td>
-        <td><a class="open-link" href="${item.enlaceConvocatoria}" target="_blank" rel="noreferrer">Abrir</a></td>
+        <td>
+          <div class="link-actions">
+            <button class="text-button" type="button" data-detail-id="${escapeHtml(item.id)}">Ver detalle</button>
+            <a class="open-link" href="${item.enlaceConvocatoria}" rel="noreferrer">Portal</a>
+          </div>
+        </td>
       </tr>
     `;
   }).join("");
+}
+
+function handleTableClick(event) {
+  const detailButton = event.target.closest("[data-detail-id]");
+  if (!detailButton) {
+    return;
+  }
+
+  const opportunity = opportunities.find((item) => item.id === detailButton.dataset.detailId);
+  if (opportunity) {
+    showDetail(opportunity);
+  }
+}
+
+function showDetail(item) {
+  elements.detailTitle.textContent = item.nombreConvocatoria;
+  elements.detailEntity.textContent = item.entidadConvocante;
+  elements.detailType.textContent = item.tipoServicioProducto;
+  elements.detailRegion.textContent = item.region;
+  elements.detailBudget.textContent = formatMoney(item.presupuestoAproximado);
+  elements.detailPublished.textContent = formatDate(item.fechaPublicacion);
+  elements.detailDeadline.textContent = formatDate(item.fechaCierre);
+  elements.detailPortalLink.href = item.enlaceConvocatoria;
+  elements.detailPanel.hidden = false;
+  elements.detailPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function closeDetail() {
+  elements.detailPanel.hidden = true;
 }
 
 function renderMetrics() {
