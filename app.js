@@ -111,6 +111,7 @@ document.querySelector("#exportCsv").addEventListener("click", exportCsv);
 document.querySelector("#refreshButton").addEventListener("click", refreshOpportunities);
 document.querySelector("#closeDetail").addEventListener("click", closeDetail);
 elements.table.addEventListener("click", handleTableClick);
+window.addEventListener("hashchange", openDetailFromHash);
 
 ["softwareType", "region", "minBudget", "maxBudget", "searchText"].forEach((key) => {
   elements[key].addEventListener("input", applyFilters);
@@ -164,6 +165,7 @@ function render() {
   renderMetrics();
   renderReports();
   renderAlerts();
+  openDetailFromHash();
 }
 
 function renderTable() {
@@ -177,7 +179,11 @@ function renderTable() {
 
     return `
       <tr>
-        <td><strong>${escapeHtml(item.nombreConvocatoria)}</strong></td>
+        <td>
+          <a class="business-link" href="#${encodeURIComponent(item.id)}">
+            ${escapeHtml(item.nombreConvocatoria)}
+          </a>
+        </td>
         <td>${escapeHtml(item.entidadConvocante)}</td>
         <td><span class="type-pill">${escapeHtml(item.tipoServicioProducto)}</span></td>
         <td>${escapeHtml(item.region)}</td>
@@ -185,7 +191,7 @@ function renderTable() {
         <td class="${closeClass}">${formatDate(item.fechaCierre)}</td>
         <td>
           <div class="link-actions">
-            <button class="text-button" type="button" data-detail-id="${escapeHtml(item.id)}">Ver detalle</button>
+            <a class="open-link" href="#${encodeURIComponent(item.id)}">Ver negocio</a>
             <a class="open-link" href="${item.enlaceConvocatoria}" rel="noreferrer">Portal</a>
           </div>
         </td>
@@ -195,18 +201,33 @@ function renderTable() {
 }
 
 function handleTableClick(event) {
-  const detailButton = event.target.closest("[data-detail-id]");
-  if (!detailButton) {
+  const detailLink = event.target.closest('a[href^="#"]');
+  if (!detailLink) {
     return;
   }
 
-  const opportunity = opportunities.find((item) => item.id === detailButton.dataset.detailId);
+  const opportunityId = decodeURIComponent(detailLink.getAttribute("href").slice(1));
+  const opportunity = opportunities.find((item) => item.id === opportunityId);
   if (opportunity) {
+    event.preventDefault();
+    history.pushState(null, "", `#${encodeURIComponent(opportunity.id)}`);
     showDetail(opportunity);
   }
 }
 
-function showDetail(item) {
+function openDetailFromHash() {
+  const opportunityId = decodeURIComponent(window.location.hash.replace("#", ""));
+  if (!opportunityId) {
+    return;
+  }
+
+  const opportunity = opportunities.find((item) => item.id === opportunityId);
+  if (opportunity) {
+    showDetail(opportunity, { scroll: false });
+  }
+}
+
+function showDetail(item, options = { scroll: true }) {
   elements.detailTitle.textContent = item.nombreConvocatoria;
   elements.detailEntity.textContent = item.entidadConvocante;
   elements.detailType.textContent = item.tipoServicioProducto;
@@ -216,11 +237,16 @@ function showDetail(item) {
   elements.detailDeadline.textContent = formatDate(item.fechaCierre);
   elements.detailPortalLink.href = item.enlaceConvocatoria;
   elements.detailPanel.hidden = false;
-  elements.detailPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (options.scroll) {
+    elements.detailPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
 }
 
 function closeDetail() {
   elements.detailPanel.hidden = true;
+  if (window.location.hash) {
+    history.pushState(null, "", window.location.pathname);
+  }
 }
 
 function renderMetrics() {

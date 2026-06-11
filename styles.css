@@ -284,19 +284,21 @@ tbody tr:hover {
 }
 
 .open-link,
-.text-button {
+.business-link {
   color: var(--brand);
   font-weight: 800;
 }
 
-.text-button {
-  min-height: auto;
-  border: 0;
-  border-radius: 0;
-  padding: 0;
-  background: transparent;
-  text-align: left;
-  text-decoration: underline;
+.business-link {
+  color: var(--ink);
+  text-decoration-color: rgba(11, 111, 106, 0.35);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.business-link:hover,
+.open-link:hover {
+  color: var(--brand-dark);
 }
 
 .link-actions {
