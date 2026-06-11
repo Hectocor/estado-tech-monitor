@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Monitor Estado Tech Peru</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">Oportunidades de negocio con el Estado peruano</p>
+        <h1>Monitor Estado Tech</h1>
+      </div>
+      <div class="header-actions">
+        <a class="ghost-link" href="https://www.gob.pe/703-acceder-a-oportunidades-de-negocio-con-el-estado" target="_blank" rel="noreferrer">
+          Portal oficial
+        </a>
+        <button id="refreshButton" class="primary-button" type="button">Actualizar</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="filters-panel" aria-label="Filtros">
+        <section>
+          <h2>Filtros</h2>
+          <label>
+            Tipo de software
+            <select id="softwareType">
+              <option value="">Todos</option>
+              <option value="inventarios">Inventarios</option>
+              <option value="e-learning">E-learning</option>
+              <option value="automatizacion">Automatizacion</option>
+              <option value="gestion documental">Gestion documental</option>
+              <option value="analitica">Analitica</option>
+            </select>
+          </label>
+
+          <label>
+            Region
+            <select id="region">
+              <option value="">Todas</option>
+              <option value="Lima">Lima</option>
+              <option value="Arequipa">Arequipa</option>
+              <option value="Cusco">Cusco</option>
+              <option value="La Libertad">La Libertad</option>
+              <option value="Piura">Piura</option>
+            </select>
+          </label>
+
+          <div class="budget-grid">
+            <label>
+              Minimo S/
+              <input id="minBudget" type="number" min="0" step="1000" placeholder="0" />
+            </label>
+            <label>
+              Maximo S/
+              <input id="maxBudget" type="number" min="0" step="1000" placeholder="Sin limite" />
+            </label>
+          </div>
+
+          <label>
+            Buscar
+            <input id="searchText" type="search" placeholder="Entidad, convocatoria o palabra clave" />
+          </label>
+
+          <div class="button-row">
+            <button id="applyFilters" class="primary-button" type="button">Filtrar</button>
+            <button id="clearFilters" class="secondary-button" type="button">Limpiar</button>
+          </div>
+        </section>
+
+        <section>
+          <h2>Alertas</h2>
+          <label class="checkbox-label">
+            <input id="alertsEnabled" type="checkbox" checked />
+            Notificar nuevas oportunidades filtradas
+          </label>
+          <div id="alertsBox" class="alerts-box" role="status" aria-live="polite"></div>
+        </section>
+      </aside>
+
+      <section class="content">
+        <section class="metrics" aria-label="Indicadores">
+          <article>
+            <span id="totalCount">0</span>
+            <p>Oportunidades</p>
+          </article>
+          <article>
+            <span id="averageBudget">S/ 0</span>
+            <p>Presupuesto promedio</p>
+          </article>
+          <article>
+            <span id="closingSoon">0</span>
+            <p>Cierran pronto</p>
+          </article>
+          <article>
+            <span id="newCount">0</span>
+            <p>Nuevas detectadas</p>
+          </article>
+        </section>
+
+        <section class="toolbar">
+          <div>
+            <h2>Convocatorias</h2>
+            <p id="resultSummary">Resultados cargados desde datos de ejemplo.</p>
+          </div>
+          <button id="exportCsv" class="secondary-button" type="button">Exportar CSV</button>
+        </section>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Convocatoria</th>
+                <th>Entidad</th>
+                <th>Tipo</th>
+                <th>Region</th>
+                <th>Presupuesto</th>
+                <th>Cierre</th>
+                <th>Enlace</th>
+              </tr>
+            </thead>
+            <tbody id="opportunitiesTable"></tbody>
+          </table>
+        </div>
+
+        <section class="reports">
+          <h2>Analisis rapido</h2>
+          <div class="report-grid">
+            <div>
+              <h3>Tipos mas frecuentes</h3>
+              <ul id="typeReport"></ul>
+            </div>
+            <div>
+              <h3>Promedio por tipo</h3>
+              <ul id="budgetReport"></ul>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
